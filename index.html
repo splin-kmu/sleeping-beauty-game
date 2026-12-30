@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拯救失眠睡美人（5題精簡版） - 圖書館睡眠知識小挑戰</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Tone.js 用於生成療癒音效，無需外部音檔 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- 引入 Google Fonts 圓體字型增添童話感 -->
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* 星空閃爍動畫 */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .star {
+            position: fixed;
+            background-color: #fef08a;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+
+        /* 飄浮 Zzz 動畫 */
+        @keyframes floatZzz {
+            0% { transform: translate(0, 0) scale(0.8); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translate(20px, -40px) scale(1.3); opacity: 0; }
+        }
+        .zzz-particle {
+            animation: floatZzz 2.5s infinite ease-out;
+        }
+
+        /* 搖晃提示動畫（答錯時） */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* 呼吸燈光暈 */
+        .glow-card {
+            box-shadow: 0 0 25px rgba(167, 139, 250, 0.25), inset 0 0 15px rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+        }
+
+        /* 按鈕立體與點擊特效 */
+        .btn-choice {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 0 #4c1d95;
+        }
+        .btn-choice:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #4c1d95, 0 0 15px rgba(192, 132, 252, 0.5);
+        }
+        .btn-choice:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #4c1d95;
+        }
+
+        /* 進度條條紋動畫 */
+        .progress-bar-fill {
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background-image: linear-gradient(
+                45deg,
+                rgba(255, 255, 255, 0.15) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.15) 50%,
+                rgba(255, 255, 255, 0.15) 75%,
+                transparent 75%,
+                transparent
+            );
+            background-size: 1rem 1rem;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-6">
+
+    <!-- 背景星空容器 -->
+    <div id="starfield" class="fixed inset-0 z-0 pointer-events-none"></div>
+
+    <!-- 主遊戲容器 -->
+    <main class="relative z-10 w-full max-w-2xl bg-slate-900/80 border border-purple-400/30 rounded-3xl p-4 sm:p-8 glow-card">
+        
+        <!-- 頂部標題與語言/音效控制列 -->
+        <header class="flex items-start justify-between gap-3 mb-4">
+            <div>
+                <h1 id="appTitle" class="text-lg sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-purple-200 to-pink-200">
+                    拯救失眠睡美人
+                </h1>
+                <p id="appSubtitle" class="text-xs text-purple-300">回答 5 題睡眠知識，累積100分睡意讓公主入睡吧！</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="langToggle" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-full bg-indigo-900/70 hover:bg-indigo-800 border border-indigo-400/40 text-xs font-bold text-amber-200 transition" title="切換語言 / Switch Language">
+                    EN
+                </button>
+                <button id="soundToggle" onclick="toggleSound()" class="p-2.5 rounded-full bg-purple-900/60 hover:bg-purple-800 border border-purple-400/30 text-amber-200 transition" title="切換音效">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- 睡意值進度條區塊 -->
+        <section class="mb-5 bg-slate-950/60 p-3.5 rounded-2xl border border-indigo-500/30">
+            <div class="flex justify-between items-end mb-1.5">
+                <span class="text-sm font-bold text-indigo-200 flex items-center gap-1.5">
+                    <span id="sleepMeterLabel">💤 睡美人睡意指數</span>
+                    <span id="statusBadge" class="px-2 py-0.5 text-xs rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                        精神亢奮中
+                    </span>
+                </span>
+                <span class="text-xl sm:text-2xl font-black text-amber-300">
+                    <span id="scoreDisplay">0</span> <span id="scoreUnit" class="text-xs font-normal text-slate-400">/ 100 分</span>
+                </span>
+            </div>
+            <div class="w-full h-4 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
+                <div id="sleepProgressBar" class="progress-bar-fill h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-300 rounded-full" style="width: 0%;"></div>
+            </div>
+        </section>
+
+        <!-- 睡美人動態視覺舞台 -->
+        <section class="relative flex flex-col items-center justify-center bg-gradient-to-b from-indigo-950/80 to-purple-950/80 rounded-2xl p-4 mb-5 border border-purple-400/20 overflow-hidden">
+            <div class="absolute top-3 left-4 text-3xl opacity-40">✨</div>
+            <div class="absolute top-4 right-5 text-4xl opacity-60">🌛</div>
+            
+            <!-- SVG 睡美人角色繪製區 -->
+            <div id="princessStage" class="w-44 h-44 sm:w-52 sm:h-52 relative flex items-center justify-center transition-transform duration-500">
+                <!-- 由 JavaScript 動態渲染表情與狀態 -->
+            </div>
+
+            <!-- 公主內心獨白氣泡 -->
+            <div id="princessDialogue" class="mt-2 px-4 py-1.5 bg-white/10 backdrop-blur-md rounded-full text-xs sm:text-sm text-amber-100 border border-white/15 text-center">
+                「哎呀～精神好得像剛喝了三杯濃縮咖啡，完全睡不著！」
+            </div>
+        </section>
+
+        <!-- 遊戲問答互動區 -->
+        <section id="quizSection">
+            <div class="flex items-center justify-between mb-2">
+                <span id="questionCounter" class="text-xs font-bold tracking-wider uppercase px-3 py-1 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                    第 1 / 5 題
+                </span>
+                <span id="pointsHint" class="text-xs text-slate-400">答對 +20 分睡意</span>
+            </div>
+
+            <!-- 題目文字 -->
+            <h2 id="questionText" class="text-base sm:text-xl font-bold text-white leading-relaxed mb-4 min-h-[3.5rem] flex items-center">
+                載入題目中...
+            </h2>
+
+            <!-- 兩個選項按鈕 -->
+            <div id="optionsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <button id="optionBtn0" onclick="handleAnswer(0)" class="btn-choice w-full text-left p-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-700 hover:from-indigo-500 hover:to-purple-600 border border-purple-300/30 text-white font-bold text-sm sm:text-base flex items-start gap-3">
+                    <span class="shrink-0 w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-amber-200 font-black">A</span>
+                    <span id="optionText0" class="pt-0.5">選項 A</span>
+                </button>
+
+                <button id="optionBtn1" onclick="handleAnswer(1)" class="btn-choice w-full text-left p-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-700 hover:from-indigo-500 hover:to-purple-600 border border-purple-300/30 text-white font-bold text-sm sm:text-base flex items-start gap-3">
+                    <span class="shrink-0 w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-amber-200 font-black">B</span>
+                    <span id="optionText1" class="pt-0.5">選項 B</span>
+                </button>
+            </div>
+
+            <!-- 答題回饋與圖書館書籍出處卡片 (預設隱藏) -->
+            <div id="feedbackBox" class="hidden mt-4 p-4 rounded-2xl transition-all">
+                <div class="flex items-start gap-3">
+                    <div id="feedbackIcon" class="text-2xl sm:text-3xl shrink-0">💡</div>
+                    <div class="flex-1">
+                        <h3 id="feedbackTitle" class="font-black text-base sm:text-lg mb-1">答對了！</h3>
+                        <p id="feedbackExplanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-3"></p>
+                        
+                        <!-- 圖書館藏書出處標籤 -->
+                        <div id="bookCitationBox" class="hidden bg-slate-950/70 border border-amber-400/40 rounded-xl p-3 flex items-center gap-3">
+                            <span class="text-2xl">📚</span>
+                            <div>
+                                <div id="bookCitationLabel" class="text-[11px] text-amber-300 font-bold">📖 本題知識出處（圖書館推薦館藏）</div>
+                                <div id="bookTitleText" class="text-xs sm:text-sm font-bold text-white mt-0.5">《為什麼要睡覺？》</div>
+                            </div>
+                        </div>
+
+                        <!-- 下一題按鈕 -->
+                        <div class="mt-3 flex justify-end">
+                            <button id="nextQuestionBtn" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg transition transform hover:scale-105">
+                                繼續哄睡下一題 ➡️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 通關畫面：睡美人成功入睡與抽獎引導 (預設隱藏) -->
+        <section id="victorySection" class="hidden text-center py-4 space-y-4">
+            <div id="victoryBadge" class="inline-block px-4 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-bold animate-bounce">
+                🎉 睡意值達成 100 分！任務大成功！
+            </div>
+            <h2 id="victoryTitle" class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-pink-200">
+                睡美人終於進入香甜夢鄉啦！
+            </h2>
+            <p id="victoryDesc" class="text-sm text-purple-200 max-w-md mx-auto leading-relaxed">
+                感謝你的睡眠小知識陪伴！歡迎到圖書館借閱這些好書，也別忘了點擊下方按鈕填寫聯絡資訊參加好禮抽獎喔！
+            </p>
+
+            <!-- 抽獎 Google 表單按鈕 -->
+            <div class="pt-2">
+                <a id="lotteryLinkBtn" href="https://docs.google.com/forms/" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-300 text-slate-950 font-black text-base sm:text-lg shadow-[0_0_25px_rgba(251,191,36,0.6)] transition transform hover:scale-105">
+                    <span>🎁</span>
+                    <span id="lotteryBtnText">前往填寫 Google 表單參加抽獎</span>
+                    <span>↗</span>
+                </a>
+                <p id="devHintText" class="text-[11px] text-slate-400 mt-2">
+                    （※ 提示：開發者可於程式碼最上方 <code class="text-amber-300">GOOGLE_FORM_URL</code> 變數替換為專屬活動表單網址）
+                </p>
+            </div>
+
+            <!-- 遊戲知識書單回顧 -->
+            <div class="mt-6 text-left bg-slate-950/60 rounded-2xl p-4 border border-purple-500/20">
+                <h3 id="bookListHeading" class="text-xs font-bold text-amber-300 mb-3 flex items-center gap-1.5">
+                    <span>📚</span> 本次挑戰出現的圖書館推薦書單（點擊前往館藏查詢）：
+                </h3>
+                <div id="bookSummaryList" class="flex flex-col gap-2">
+                    <!-- JS 自動填入 5 本推薦館藏連結按鈕 -->
+                </div>
+            </div>
+
+            <button id="restartBtn" onclick="restartGame()" class="mt-4 px-5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs text-purple-200 transition">
+                🔄 再玩一次
+            </button>
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. 活動設定區（可在此修改 Google 表單抽獎連結）
+        // ==========================================
+        const GOOGLE_FORM_URL = "https://docs.google.com/forms/"; 
+        const POINTS_PER_QUESTION = 20; // 5題制，每題 +20 分，共 100 分
+
+        // ==========================================
+        // 1.5 雙語介面字典 (zh / en)
+        // ==========================================
+        let currentLang = 'zh';
+        const UI_TEXT = {
+            zh: {
+                pageTitle: "拯救失眠睡美人（5題精簡版） - 圖書館睡眠知識小挑戰",
+                appTitle: "拯救失眠睡美人",
+                appSubtitle: "回答 5 題睡眠知識，累積100分睡意讓公主入睡吧！",
+                langBtn: "EN",
+                sleepMeterLabel: "💤 睡美人睡意指數",
+                scoreUnit: "/ 100 分",
+                pointsHint: "答對 +20 分睡意",
+                questionCounter: (curr, total) => `第 ${curr} / ${total} 題`,
+                bookCitationLabel: "📖 本題知識出處（圖書館推薦館藏）",
+                correctTitle: "答對了！睡美人睡意 +20 分！",
+                wrongTitle: "哎呀，這個方法好像讓公主更清醒了！請再試一次～",
+                wrongDesc: "別氣餒，直接點擊另一個選項重新回答這道題目吧！",
+                nextBtn: "繼續哄睡下一題 ➡️",
+                viewResultBtn: "🎉 查看睡美人入睡結果",
+                victoryBadge: "🎉 睡意值達成 100 分！任務大成功！",
+                victoryTitle: "睡美人終於進入香甜夢鄉啦！",
+                victoryDesc: "感謝你的睡眠小知識陪伴！歡迎到圖書館借閱這些好書，也別忘了點擊下方按鈕填寫聯絡資訊參加好禮抽獎喔！",
+                lotteryBtnText: "前往填寫 Google 表單參加抽獎",
+                devHintText: "（※ 提示：開發者可於程式碼最上方 GOOGLE_FORM_URL 變數替換為專屬活動表單網址）",
+                bookListHeading: "📚 本次挑戰出現的圖書館推薦書單（點擊前往館藏查詢）：",
+                catalogBtnHint: "前往館藏 ↗",
+                restartBtn: "🔄 再玩一次"
+            },
+            en: {
+                pageTitle: "Save the Insomniac Sleeping Beauty (5-Question Edition)",
+                appTitle: "Save the Insomniac Sleeping Beauty",
+                appSubtitle: "Answer 5 sleep science quizzes to reach 100 Sleepiness points!",
+                langBtn: "中文",
+                sleepMeterLabel: "💤 Sleepiness Meter",
+                scoreUnit: "/ 100 pts",
+                pointsHint: "+20 pts per correct answer",
+                questionCounter: (curr, total) => `Question ${curr} / ${total}`,
+                bookCitationLabel: "📖 Source (Recommended Library Book - Chinese Edition)",
+                correctTitle: "Correct! Sleepiness +20 pts!",
+                wrongTitle: "Oops! That woke the princess up a bit! Try again~",
+                wrongDesc: "Don't worry! Click the other option to answer this question again.",
+                nextBtn: "Next Question ➡️",
+                viewResultBtn: "🎉 See Sleeping Beauty Fall Asleep",
+                victoryBadge: "🎉 100 Sleepiness Points Reached! Mission Complete!",
+                victoryTitle: "Sleeping Beauty is Finally Fast Asleep!",
+                victoryDesc: "Thank you for sharing these sleep tips! Feel free to borrow these books at our library, and click below to enter our lucky draw!",
+                lotteryBtnText: "Fill Google Form for Lucky Draw",
+                devHintText: "(Tip: Developers can replace GOOGLE_FORM_URL at the top of the code with your event form link.)",
+                bookListHeading: "📚 Recommended Library Books (Click to view catalog):",
+                catalogBtnHint: "Catalog ↗",
+                restartBtn: "🔄 Play Again"
+            }
+        };
+
+        // ==========================================
+        // 2. 精選 5 題睡眠科學知識題庫與圖書館書籍出處 (中英雙語，書名保留中文原名)
+        // ==========================================
+        const QUIZ_DATA = [
+            {
+                zh: {
+                    question: "睡前滑手機會影響睡眠品質，主要是因為螢幕發出的哪一種光線會抑制「褪黑激素」分泌？",
+                    options: ["藍光（高能量短波長光線）", "紅外線（溫熱長波長光線）"],
+                    explanation: "視網膜對「藍光」特別敏感，晚上接觸藍光會欺騙大腦現在還是白天，進而抑制幫助入睡的褪黑激素分泌。",
+                    book: "《為什麼要睡覺？：睡出健康與學習力、夢出創意的新科學》（作者：沃克 / 天下文化）"
+                },
+                en: {
+                    question: "Using your phone before bed disrupts sleep mainly because which type of screen light suppresses melatonin?",
+                    options: ["Blue light (short-wavelength light)", "Infrared light (warm long-wavelength light)"],
+                    explanation: "Our retinas are sensitive to blue light. Exposure at night tricks the brain into thinking it's daytime, suppressing the sleep hormone melatonin.",
+                    book: "《為什麼要睡覺？：睡出健康與學習力、夢出創意的新科學》（作者：沃克 / 天下文化）"
+                },
+                bookUrl: "https://example.edu.tw/catalog?q=為什麼要睡覺", // 請替換為真實館藏網址
+                correctIndex: 0
+            },
+            {
+                zh: {
+                    question: "成年人每個完整的「睡眠週期」（包含淺睡、深層睡眠與作夢期）大約需要多長時間？",
+                    options: ["約 30 分鐘", "約 90 分鐘"],
+                    explanation: "人類一個完整的睡眠週期平均約為 90 分鐘，一晚通常會經歷 4 到 6 個週期。",
+                    book: "《史丹佛大學席捲全球的睡眠聖經》（作者：西野精治 / 悅知文化）"
+                },
+                en: {
+                    question: "How long does one complete adult sleep cycle (including light, deep, and REM sleep) typically last?",
+                    options: ["About 30 minutes", "About 90 minutes"],
+                    explanation: "A full human sleep cycle averages around 90 minutes, and most adults go through 4 to 6 cycles per night.",
+                    book: "《史丹佛大學席捲全球的睡眠聖經》（作者：西野精治 / 悅知文化）"
+                },
+                bookUrl: "https://example.edu.tw/catalog?q=史丹佛大學席捲全球的睡眠聖經", // 請替換為真實館藏網址
+                correctIndex: 1
+            },
+            {
+                zh: {
+                    question: "下午喝咖啡容易導致晚上睡不著，因為「咖啡因」在人體內的平均半衰期大約是多久？",
+                    options: ["約 5 至 7 小時", "約 30 至 45 分鐘"],
+                    explanation: "咖啡因的半衰期約 5～7 小時！也就是下午 3 點喝的咖啡，到了晚上 9 點體內仍有一半的咖啡因在阻斷腺苷（睡意物質）。",
+                    book: "《最高睡眠法：學會如何睡覺，讓你白天精神百倍》（作者：西野精治 / 聯經出版）"
+                },
+                en: {
+                    question: "Drinking coffee in the afternoon can keep you awake because caffeine has an average half-life of about:",
+                    options: ["5 to 7 hours", "30 to 45 minutes"],
+                    explanation: "With a half-life of 5–7 hours, half of the caffeine from a 3 PM cup of coffee is still in your system at 9 PM, blocking adenosine receptors.",
+                    book: "《最高睡眠法：學會如何睡覺，讓你白天精神百倍》（作者：西野精治 / 聯經出版）"
+                },
+                bookUrl: "https://example.edu.tw/catalog?q=最高睡眠法", // 請替換為真實館藏網址
+                correctIndex: 0
+            },
+            {
+                zh: {
+                    question: "躺在床上翻來覆去超過 20 分鐘仍睡不著時，睡眠專家建議應該怎麼做？",
+                    options: ["離開床鋪到昏暗處做些放鬆的事，有睡意再回床上", "繼續死命閉著眼睛強迫自己數羊直到天亮"],
+                    explanation: "避免讓大腦把「床鋪」與「焦慮清醒」連結在一起。起床走動、伸展或看點輕鬆紙本書，等眼皮重了再回床上。",
+                    book: "《失眠自救手冊：哥倫比亞大學睡眠醫學中心的 6 週好眠計畫》（作者：雪兒・史皮爾曼 / 采實文化）"
+                },
+                en: {
+                    question: "If you toss and turn in bed for over 20 minutes without falling asleep, what do experts recommend?",
+                    options: ["Get out of bed and do something relaxing in dim light until sleepy", "Stay in bed and force yourself to count sheep until morning"],
+                    explanation: "This prevents your brain from associating the bed with frustration and wakefulness. Return to bed only when you feel drowsy.",
+                    book: "《失眠自救手冊：哥倫比亞大學睡眠醫學中心的 6 週好眠計畫》（作者：雪兒・史皮爾曼 / 采實文化）"
+                },
+                bookUrl: "https://example.edu.tw/catalog?q=失眠自救手冊", // 請替換為真實館藏網址
+                correctIndex: 0
+            },
+            {
+                zh: {
+                    question: "想要調整混亂的生理時鐘、讓晚上準時產生睡意，早上起床後最有效的方法是什麼？",
+                    options: ["起床後 30 分鐘內接觸自然陽光（戶外光線）", "拉緊厚重窗簾在全黑房間裡賴床到中午"],
+                    explanation: "晨間陽光照射視網膜能重置大腦視交叉上核的生理時鐘，並啟動約 14～16 小時後分泌褪黑激素的倒數計時！",
+                    book: "《生理時鐘的奧秘：掌控健康與好眠的晝夜節律》（作者：羅素・佛斯特 / 臉譜出版）"
+                },
+                en: {
+                    question: "What is the most effective morning habit to reset your circadian rhythm and feel sleepy on time at night?",
+                    options: ["Get natural sunlight within 30 minutes of waking up", "Keep blackout curtains closed and stay in bed until noon"],
+                    explanation: "Morning sunlight resets your brain's master clock and starts a 14–16 hour countdown for melatonin release later that evening.",
+                    book: "《生理時鐘的奧秘：掌控健康與好眠的晝夜節律》（作者：羅素・佛斯特 / 臉譜出版）"
+                },
+                bookUrl: "https://example.edu.tw/catalog?q=生理時鐘的奧秘", // 請替換為真實館藏網址
+                correctIndex: 0
+            }
+        ];
+
+        // ==========================================
+        // 3. 11種階段狀態（5題制會依序呈現 0、20、40、60、80、100 分狀態）
+        // ==========================================
+        const PRINCESS_STATES = [
+            { score: 0,   badge: { zh: "精神亢奮 100%", en: "Wide Awake 100%" }, badgeColor: "rose",   dialogue: { zh: "「哎呀～精神好得像剛喝了三杯濃縮咖啡，完全睡不著！」", en: "\"Oh my! I feel like I just had three espressos—wide awake!\"" }, eyeState: "wide",    blush: false, yawn: false, pillow: false, zzz: 0, tilt: 0 },
+            { score: 10,  badge: { zh: "稍微平靜",     en: "Calming Down" },    badgeColor: "orange", dialogue: { zh: "「原來藍光會影響睡眠呀…先把手機放到一邊好了。」",   en: "\"So blue light affects sleep... I'll put my phone aside.\"" },   eyeState: "open",    blush: false, yawn: false, pillow: false, zzz: 0, tilt: 0 },
+            { score: 20,  badge: { zh: "放鬆一點了",   en: "A Bit Relaxed" },   badgeColor: "amber",  dialogue: { zh: "「呼～聽著睡眠知識，緊繃的肩膀好像慢慢放鬆了。」",     en: "\"Phew... my tense shoulders are starting to relax.\"" },     eyeState: "open",    blush: true,  yawn: false, pillow: false, zzz: 0, tilt: 2 },
+            { score: 30,  badge: { zh: "微醺感浮現",   en: "Feeling Cozy" },    badgeColor: "yellow", dialogue: { zh: "「唔…大腦好像收到準備休息的訊號囉。」",             en: "\"Mmm... my brain is getting the signal to rest.\"" },             eyeState: "halfTop", blush: true,  yawn: false, pillow: false, zzz: 0, tilt: -3 },
+            { score: 40,  badge: { zh: "開始打哈欠",   en: "Yawning..." },      badgeColor: "lime",   dialogue: { zh: "「哈啊～～好久沒有這麼舒服的慵懶感了…」",             en: "\"*Yawn*~~ I haven't felt this cozy in ages...\"" },             eyeState: "halfTop", blush: true,  yawn: true,  pillow: true,  zzz: 1, tilt: 4 },
+            { score: 50,  badge: { zh: "睡意達一半！", en: "Halfway Sleepy!" }, badgeColor: "emerald",dialogue: { zh: "「眼皮變得重重的…枕頭摸起來好軟好舒服喔…」",         en: "\"My eyelids feel heavy... this pillow is so soft...\"" },         eyeState: "droopy",  blush: true,  yawn: false, pillow: true,  zzz: 1, tilt: -5 },
+            { score: 60,  badge: { zh: "昏昏欲睡",     en: "Drowsy" },          badgeColor: "teal",   dialogue: { zh: "「唔嗯…夢境的大門好像快要打開了…」",                 en: "\"Mmm... dreamland feels so close now...\"" },                 eyeState: "droopy",  blush: true,  yawn: true,  pillow: true,  zzz: 2, tilt: 6 },
+            { score: 70,  badge: { zh: "眼皮快黏住",   en: "Very Sleepy" },     badgeColor: "cyan",   dialogue: { zh: "「好想睡…再多聽一點點知識就能徹底睡著了…」",         en: "\"So sleepy... just a little more and I'll drift off...\"" },         eyeState: "slit",    blush: true,  yawn: false, pillow: true,  zzz: 2, tilt: -7 },
+            { score: 80,  badge: { zh: "搖搖欲墜",     en: "Nodding Off" },     badgeColor: "sky",    dialogue: { zh: "「Zzz…嗯？我還沒睡…只是在閉目養神啦…」",             en: "\"Zzz... huh? I'm not asleep... just resting my eyes...\"" },             eyeState: "slit",    blush: true,  yawn: true,  pillow: true,  zzz: 3, tilt: 8 },
+            { score: 90,  badge: { zh: "即將進入夢鄉", en: "Almost Asleep" },   badgeColor: "indigo", dialogue: { zh: "「呼…呼…只差最後一步就完全睡著囉…」",                 en: "\"*Huff*... just one last step to sweet dreams...\"" },                 eyeState: "almost",  blush: true,  yawn: false, pillow: true,  zzz: 3, tilt: -9 },
+            { score: 100, badge: { zh: "香甜熟睡中 💤", en: "Fast Asleep 💤" },  badgeColor: "purple", dialogue: { zh: "「Zzz…呼嚕…（睡美人終於進入甜美的深層夢鄉了！）」",     en: "\"Zzz... (Sleeping Beauty is finally in a deep, sweet sleep!)\"" },     eyeState: "closed",  blush: true,  yawn: false, pillow: true,  zzz: 4, tilt: 12 }
+        ];
+
+        // ==========================================
+        // 4. 遊戲狀態變數與音效引擎
+        // ==========================================
+        let currentQuestionIdx = 0;
+        let sleepScore = 0;
+        let isAnsweredCorrectly = false;
+        let soundEnabled = true;
+
+        let synth = null;
+        function initAudio() {
+            if (!synth && window.Tone) {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.05, decay: 0.3, sustain: 0.2, release: 1.2 }
+                }).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease("C5", "8n", now);
+                    synth.triggerAttackRelease("E5", "8n", now + 0.12);
+                    synth.triggerAttackRelease("G5", "4n", now + 0.24);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease("E3", "8n", now);
+                    synth.triggerAttackRelease("Eb3", "4n", now + 0.15);
+                } else if (type === 'win') {
+                    const notes = ["C4", "E4", "G4", "B4", "C5", "G4", "E5"];
+                    notes.forEach((n, i) => synth.triggerAttackRelease(n, "4n", now + i * 0.18));
+                }
+            } catch (e) {
+                console.warn("Audio play skipped:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function toggleLanguage() {
+            currentLang = (currentLang === 'zh') ? 'en' : 'zh';
+            applyStaticTranslations();
+            updateUI();
+
+            if (!document.getElementById('quizSection').classList.contains('hidden')) {
+                const q = QUIZ_DATA[currentQuestionIdx][currentLang];
+                const t = UI_TEXT[currentLang];
+                document.getElementById('questionCounter').textContent = t.questionCounter(currentQuestionIdx + 1, QUIZ_DATA.length);
+                document.getElementById('questionText').textContent = q.question;
+                document.getElementById('optionText0').textContent = q.options[0];
+                document.getElementById('optionText1').textContent = q.options[1];
+
+                const feedbackBox = document.getElementById('feedbackBox');
+                if (!feedbackBox.classList.contains('hidden')) {
+                    if (isAnsweredCorrectly) {
+                        document.getElementById('feedbackTitle').textContent = t.correctTitle;
+                        document.getElementById('feedbackExplanation').textContent = q.explanation;
+                        document.getElementById('bookTitleText').textContent = q.book;
+                        document.getElementById('nextQuestionBtn').textContent = (sleepScore >= 100) ? t.viewResultBtn : t.nextBtn;
+                    } else {
+                        document.getElementById('feedbackTitle').textContent = t.wrongTitle;
+                        document.getElementById('feedbackExplanation').textContent = t.wrongDesc;
+                    }
+                }
+            } else {
+                renderVictoryBooks();
+            }
+        }
+
+        function applyStaticTranslations() {
+            const t = UI_TEXT[currentLang];
+            document.title = t.pageTitle;
+            document.getElementById('appTitle').textContent = t.appTitle;
+            document.getElementById('appSubtitle').textContent = t.appSubtitle;
+            document.getElementById('langToggle').textContent = t.langBtn;
+            document.getElementById('sleepMeterLabel').textContent = t.sleepMeterLabel;
+            document.getElementById('scoreUnit').textContent = t.scoreUnit;
+            document.getElementById('pointsHint').textContent = t.pointsHint;
+            document.getElementById('bookCitationLabel').textContent = t.bookCitationLabel;
+            document.getElementById('victoryBadge').textContent = t.victoryBadge;
+            document.getElementById('victoryTitle').textContent = t.victoryTitle;
+            document.getElementById('victoryDesc').textContent = t.victoryDesc;
+            document.getElementById('lotteryBtnText').textContent = t.lotteryBtnText;
+            document.getElementById('devHintText').textContent = t.devHintText;
+            document.getElementById('bookListHeading').textContent = t.bookListHeading;
+            document.getElementById('restartBtn').textContent = t.restartBtn;
+        }
+
+        // ==========================================
+        // 5. 動態繪製睡美人 SVG 狀態
+        // ==========================================
+        function renderPrincessSVG(stateIndex) {
+            const stage = document.getElementById('princessStage');
+            const st = PRINCESS_STATES[stateIndex];
+
+            let eyesSVG = '';
+            if (st.eyeState === 'wide') {
+                eyesSVG = `
+                    <path d="M 65 82 Q 74 77 83 82" stroke="#92400e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M 117 82 Q 126 77 135 82" stroke="#92400e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="75" cy="96" rx="10" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+                    <ellipse cx="125" cy="96" rx="10" ry="11" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+                    <circle cx="75" cy="96" r="5" fill="#1e1b4b"/>
+                    <circle cx="125" cy="96" r="5" fill="#1e1b4b"/>
+                    <circle cx="77" cy="93" r="2" fill="#ffffff"/>
+                    <circle cx="127" cy="93" r="2" fill="#ffffff"/>
+                    <path d="M 66 108 Q 75 113 84 108" stroke="#c084fc" stroke-width="2" fill="none" opacity="0.5"/>
+                    <path d="M 116 108 Q 125 113 134 108" stroke="#c084fc" stroke-width="2" fill="none" opacity="0.5"/>
+                `;
+            } else if (st.eyeState === 'open') {
+                eyesSVG = `
+                    <path d="M 66 84 Q 75 81 84 84" stroke="#92400e" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <path d="M 116 84 Q 125 81 134 84" stroke="#92400e" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="75" cy="96" rx="9" ry="8.5" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+                    <ellipse cx="125" cy="96" rx="9" ry="8.5" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+                    <circle cx="75" cy="96" r="4.5" fill="#1e1b4b"/>
+                    <circle cx="125" cy="96" r="4.5" fill="#1e1b4b"/>
+                    <circle cx="76.5" cy="94" r="1.8" fill="#ffffff"/>
+                    <circle cx="126.5" cy="94" r="1.8" fill="#ffffff"/>
+                `;
+            } else if (st.eyeState === 'halfTop') {
+                eyesSVG = `
+                    <path d="M 66 86 Q 75 84 84 86" stroke="#92400e" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <path d="M 116 86 Q 125 84 134 86" stroke="#92400e" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <path d="M 66 96 A 9 7 0 0 0 84 96 Z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+                    <path d="M 116 96 A 9 7 0 0 0 134 96 Z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+                    <circle cx="75" cy="97" r="3.5" fill="#1e1b4b"/>
+                    <circle cx="125" cy="97" r="3.5" fill="#1e1b4b"/>
+                    <line x1="65" y1="96" x2="85" y2="96" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+                    <line x1="115" y1="96" x2="135" y2="96" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+                `;
+            } else if (st.eyeState === 'droopy') {
+                eyesSVG = `
+                    <path d="M 67 88 Q 75 87 83 88" stroke="#92400e" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <path d="M 117 88 Q 125 87 133 88" stroke="#92400e" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <path d="M 67 98 A 8 4.5 0 0 0 83 98 Z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+                    <path d="M 117 98 A 8 4.5 0 0 0 133 98 Z" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+                    <circle cx="75" cy="98.5" r="2.2" fill="#1e1b4b"/>
+                    <circle cx="125" cy="98.5" r="2.2" fill="#1e1b4b"/>
+                    <path d="M 65 98 Q 75 95 85 98" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M 115 98 Q 125 95 135 98" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                `;
+            } else if (st.eyeState === 'slit' || st.eyeState === 'almost') {
+                eyesSVG = `
+                    <path d="M 67 90 Q 75 89 83 90" stroke="#92400e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                    <path d="M 117 90 Q 125 89 133 90" stroke="#92400e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                    <path d="M 66 98 Q 75 101 84 98" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M 116 98 Q 125 101 134 98" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                `;
+            } else {
+                eyesSVG = `
+                    <path d="M 66 96 Q 75 103 84 96" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M 116 96 Q 125 103 134 96" stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M 68 98 L 65 101 M 82 98 L 85 101" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M 118 98 L 115 101 M 132 98 L 135 101" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+                `;
+            }
+
+            let mouthSVG = '';
+            if (stateIndex === 0) {
+                mouthSVG = `<path d="M 91 114 Q 95 111 100 114 Q 105 117 109 114" stroke="#be123c" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+            } else if (st.yawn) {
+                mouthSVG = `
+                    <ellipse cx="100" cy="115" rx="7" ry="9" fill="#f43f5e" stroke="#881337" stroke-width="2"/>
+                    <circle cx="65" cy="99" r="2.5" fill="#38bdf8"/>
+                    <circle cx="135" cy="99" r="2.5" fill="#38bdf8"/>
+                `;
+            } else if (stateIndex === 10) {
+                mouthSVG = `
+                    <path d="M 93 113 Q 100 119 107 113" stroke="#be123c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="109" cy="111" r="7" fill="rgba(186, 230, 253, 0.65)" stroke="#7dd3fc" stroke-width="1.5"/>
+                    <circle cx="107" cy="109" r="2" fill="#ffffff"/>
+                `;
+            } else {
+                mouthSVG = `<path d="M 94 113 Q 100 117 106 113" stroke="#be123c" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+            }
+
+            let zzzHTML = '';
+            for (let i = 0; i < st.zzz; i++) {
+                const delay = i * 0.6;
+                const rightPos = 15 + i * 14;
+                const topPos = 25 + i * 12;
+                const size = 14 + i * 4;
+                zzzHTML += `<span class="zzz-particle absolute font-black text-amber-200 pointer-events-none" style="right:${rightPos}px; top:${topPos}px; font-size:${size}px; animation-delay:${delay}s;">Z</span>`;
+            }
+
+            stage.innerHTML = `
+                ${zzzHTML}
+                <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-xl transition-transform duration-500" style="transform: rotate(${st.tilt}deg);">
+                    ${st.pillow ? `
+                        <rect x="22" y="112" width="156" height="65" rx="28" fill="#f3e8ff" stroke="#d8b4fe" stroke-width="3"/>
+                        <path d="M 35 125 Q 100 135 165 125" stroke="#e9d5ff" stroke-width="3" fill="none"/>
+                    ` : ''}
+                    <path d="M 48 85 C 35 120, 35 160, 55 175 L 145 175 C 165 160, 165 120, 152 85 Z" fill="#fbbf24" stroke="#d97706" stroke-width="2.5"/>
+                    <path d="M 65 142 Q 100 165 135 142 L 145 180 L 55 180 Z" fill="#f472b6" stroke="#db2777" stroke-width="2.5"/>
+                    <path d="M 75 144 Q 100 158 125 144" stroke="#fbcfe8" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="100" cy="96" rx="44" ry="42" fill="#ffedd5" stroke="#fed7aa" stroke-width="2"/>
+                    ${st.blush ? `
+                        <ellipse cx="70" cy="105" rx="8" ry="4.5" fill="#fda4af" opacity="0.7"/>
+                        <ellipse cx="130" cy="105" rx="8" ry="4.5" fill="#fda4af" opacity="0.7"/>
+                    ` : ''}
+                    <path d="M 55 90 C 58 55, 142 55, 145 90 C 132 72, 115 70, 100 84 C 85 70, 68 72, 55 90 Z" fill="#fcd34d" stroke="#d97706" stroke-width="2"/>
+                    <polygon points="82,58 88,40 100,52 112,40 118,58" fill="#fef08a" stroke="#eab308" stroke-width="2" stroke-linejoin="round"/>
+                    <circle cx="100" cy="52" r="2.5" fill="#ec4899"/>
+                    ${eyesSVG}
+                    ${mouthSVG}
+                </svg>
+            `;
+        }
+
+        // ==========================================
+        // 6. 遊戲核心互動邏輯
+        // ==========================================
+        function updateUI() {
+            const stateIdx = Math.min(Math.floor(sleepScore / 10), 10);
+            const stateInfo = PRINCESS_STATES[stateIdx];
+
+            document.getElementById('scoreDisplay').textContent = sleepScore;
+            document.getElementById('sleepProgressBar').style.width = `${sleepScore}%`;
+
+            const badge = document.getElementById('statusBadge');
+            badge.textContent = stateInfo.badge[currentLang];
+            document.getElementById('princessDialogue').textContent = stateInfo.dialogue[currentLang];
+
+            renderPrincessSVG(stateIdx);
+        }
+
+        function loadQuestion() {
+            isAnsweredCorrectly = false;
+            const q = QUIZ_DATA[currentQuestionIdx][currentLang];
+            const t = UI_TEXT[currentLang];
+
+            document.getElementById('questionCounter').textContent = t.questionCounter(currentQuestionIdx + 1, QUIZ_DATA.length);
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('optionText0').textContent = q.options[0];
+            document.getElementById('optionText1').textContent = q.options[1];
+
+            [0, 1].forEach(idx => {
+                const btn = document.getElementById(`optionBtn${idx}`);
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'ring-4', 'ring-emerald-400', 'ring-rose-500', 'animate-shake');
+            });
+
+            document.getElementById('feedbackBox').classList.add('hidden');
+        }
+
+        function handleAnswer(selectedIndex) {
+            if (isAnsweredCorrectly) return;
+
+            const rawQ = QUIZ_DATA[currentQuestionIdx];
+            const q = rawQ[currentLang];
+            const t = UI_TEXT[currentLang];
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackExplanation = document.getElementById('feedbackExplanation');
+            const bookCitationBox = document.getElementById('bookCitationBox');
+            const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+            const selectedBtn = document.getElementById(`optionBtn${selectedIndex}`);
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-400/50', 'bg-rose-950/80', 'border-rose-400/50');
+
+            if (selectedIndex === rawQ.correctIndex) {
+                isAnsweredCorrectly = true;
+                sleepScore = Math.min(sleepScore + POINTS_PER_QUESTION, 100);
+                playSound('correct');
+
+                [0, 1].forEach(idx => {
+                    const btn = document.getElementById(`optionBtn${idx}`);
+                    btn.disabled = true;
+                    if (idx === selectedIndex) {
+                        btn.classList.add('ring-4', 'ring-emerald-400');
+                    } else {
+                        btn.classList.add('opacity-50');
+                    }
+                });
+
+                feedbackBox.classList.add('bg-emerald-950/85', 'border', 'border-emerald-400/50');
+                feedbackIcon.textContent = '✨';
+                feedbackTitle.textContent = t.correctTitle;
+                feedbackTitle.className = 'font-black text-base sm:text-lg mb-1 text-emerald-300';
+                feedbackExplanation.textContent = q.explanation;
+
+                document.getElementById('bookTitleText').textContent = q.book;
+                bookCitationBox.classList.remove('hidden');
+
+                nextQuestionBtn.classList.remove('hidden');
+                nextQuestionBtn.textContent = (sleepScore >= 100) ? t.viewResultBtn : t.nextBtn;
+
+                updateUI();
+            } else {
+                playSound('wrong');
+                selectedBtn.classList.remove('animate-shake');
+                void selectedBtn.offsetWidth;
+                selectedBtn.classList.add('ring-4', 'ring-rose-500', 'animate-shake');
+
+                feedbackBox.classList.add('bg-rose-950/85', 'border', 'border-rose-400/50');
+                feedbackIcon.textContent = '💭';
+                feedbackTitle.textContent = t.wrongTitle;
+                feedbackTitle.className = 'font-black text-base sm:text-lg mb-1 text-rose-300';
+                feedbackExplanation.textContent = t.wrongDesc;
+
+                bookCitationBox.classList.add('hidden');
+                nextQuestionBtn.classList.add('hidden');
+            }
+
+            setTimeout(() => {
+                feedbackBox.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }, 80);
+        }
+
+        function nextQuestion() {
+            if (sleepScore >= 100 || currentQuestionIdx >= QUIZ_DATA.length - 1) {
+                showVictoryScreen();
+            } else {
+                currentQuestionIdx++;
+                loadQuestion();
+            }
+        }
+
+        function renderVictoryBooks() {
+            const seen = new Set();
+            const uniqueBooks = [];
+            QUIZ_DATA.forEach(item => {
+                const title = item[currentLang].book;
+                if (!seen.has(title)) {
+                    seen.add(title);
+                    uniqueBooks.push({ title, url: item.bookUrl || '#' });
+                }
+            });
+
+            const hint = UI_TEXT[currentLang].catalogBtnHint;
+            const listEl = document.getElementById('bookSummaryList');
+            listEl.innerHTML = uniqueBooks.map(book => `
+                <a href="${book.url}" target="_blank" rel="noopener noreferrer"
+                   class="group flex items-center justify-between gap-2 w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 hover:bg-indigo-900/70 border border-purple-400/30 hover:border-amber-300/60 text-xs text-slate-200 hover:text-white transition">
+                    <span class="flex items-center gap-2 leading-snug">
+                        <span class="shrink-0">📖</span>
+                        <span>${book.title}</span>
+                    </span>
+                    <span class="shrink-0 text-[11px] font-bold text-amber-300 group-hover:translate-x-0.5 transition">${hint}</span>
+                </a>
+            `).join('');
+        }
+
+        function showVictoryScreen() {
+            playSound('win');
+            document.getElementById('quizSection').classList.add('hidden');
+            document.getElementById('victorySection').classList.remove('hidden');
+            document.getElementById('lotteryLinkBtn').href = GOOGLE_FORM_URL;
+            renderVictoryBooks();
+        }
+
+        function restartGame() {
+            currentQuestionIdx = 0;
+            sleepScore = 0;
+            document.getElementById('victorySection').classList.add('hidden');
+            document.getElementById('quizSection').classList.remove('hidden');
+            updateUI();
+            loadQuestion();
+        }
+
+        function createStarfield() {
+            const container = document.getElementById('starfield');
+            for (let i = 0; i < 45; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3 + 1.5;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+                star.style.animationDelay = `${Math.random() * 3}s`;
+                container.appendChild(star);
+            }
+        }
+
+        window.onload = function() {
+            createStarfield();
+            applyStaticTranslations();
+            updateUI();
+            loadQuestion();
+        };
+    </script>
+</body>
+</html>
