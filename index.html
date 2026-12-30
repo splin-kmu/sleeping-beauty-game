@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>拯救失眠睡美人（5題精簡版） - 圖書館睡眠知識小挑戰</title>
+    <title>拯救失眠睡美人</title>
     <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 Tone.js 用於生成療癒音效，無需外部音檔 -->
@@ -190,7 +190,7 @@
                             <span class="text-2xl">📚</span>
                             <div>
                                 <div id="bookCitationLabel" class="text-[11px] text-amber-300 font-bold">📖 本題知識出處（圖書館推薦館藏）</div>
-                                <div id="bookTitleText" class="text-xs sm:text-sm font-bold text-white mt-0.5">《為什麼要睡覺？》</div>
+                                <div id="bookTitleText" class="text-xs sm:text-sm font-bold text-white mt-0.5">《睡眠腦科學》</div>
                             </div>
                         </div>
 
@@ -260,7 +260,7 @@
         let currentLang = 'zh';
         const UI_TEXT = {
             zh: {
-                pageTitle: "拯救失眠睡美人（5題精簡版） - 圖書館睡眠知識小挑戰",
+                pageTitle: "拯救失眠睡美人",
                 appTitle: "拯救失眠睡美人",
                 appSubtitle: "回答 5 題睡眠知識，累積100分睡意讓公主入睡吧！",
                 langBtn: "EN",
@@ -316,84 +316,85 @@
             {
                 zh: {
                     question: "睡前滑手機會影響睡眠品質，主要是因為螢幕發出的哪一種光線會抑制「褪黑激素」分泌？",
-                    options: ["藍光（高能量短波長光線）", "紅外線（溫熱長波長光線）"],
-                    explanation: "視網膜對「藍光」特別敏感，晚上接觸藍光會欺騙大腦現在還是白天，進而抑制幫助入睡的褪黑激素分泌。",
-                    book: "《為什麼要睡覺？：睡出健康與學習力、夢出創意的新科學》（作者：沃克 / 天下文化）"
+                    options: ["藍光", "紅外線"],
+                    explanation: "視交叉上核對「藍光」特別敏感，晚上接觸藍光會欺騙大腦現在還是白天，進而抑制幫助入睡的褪黑激素分泌。",
+                    book: "《睡眠腦科學》（作者：亨利．尼可斯）"
                 },
                 en: {
                     question: "Using your phone before bed disrupts sleep mainly because which type of screen light suppresses melatonin?",
-                    options: ["Blue light (short-wavelength light)", "Infrared light (warm long-wavelength light)"],
-                    explanation: "Our retinas are sensitive to blue light. Exposure at night tricks the brain into thinking it's daytime, suppressing the sleep hormone melatonin.",
-                    book: "《為什麼要睡覺？：睡出健康與學習力、夢出創意的新科學》（作者：沃克 / 天下文化）"
+                    options: ["Blue light", "Infrared light"],
+                    explanation: " The suprachiasmatic nucleus is particularly sensitive to “blue light”. Exposure at night tricks the brain into thinking it's daytime, suppressing the sleep hormone melatonin.",
+                    book: "《睡眠腦科學》（作者：亨利．尼可斯）"
                 },
-                bookUrl: "https://example.edu.tw/catalog?q=為什麼要睡覺", // 請替換為真實館藏網址
+                bookUrl: " https://toread.kmu.edu.tw/toread/opac/bibliographic_view/325111", 
                 correctIndex: 0
             },
             {
                 zh: {
-                    question: "成年人每個完整的「睡眠週期」（包含淺睡、深層睡眠與作夢期）大約需要多長時間？",
-                    options: ["約 30 分鐘", "約 90 分鐘"],
-                    explanation: "人類一個完整的睡眠週期平均約為 90 分鐘，一晚通常會經歷 4 到 6 個週期。",
-                    book: "《史丹佛大學席捲全球的睡眠聖經》（作者：西野精治 / 悅知文化）"
+                    question: "為什麼長期睡眠不足可能讓人更容易發胖？",
+                    options: ["睡眠不足會讓身體停止消耗熱量", "睡眠不足會增加食慾"],
+                    explanation: "睡眠不足可能影響食慾調節，增加對甜食及高熱量食物的渴望。",
+                    book: "《越睡越瘦的睡眠聖經》（作者：友野尚）"
                 },
                 en: {
-                    question: "How long does one complete adult sleep cycle (including light, deep, and REM sleep) typically last?",
-                    options: ["About 30 minutes", "About 90 minutes"],
-                    explanation: "A full human sleep cycle averages around 90 minutes, and most adults go through 4 to 6 cycles per night.",
-                    book: "《史丹佛大學席捲全球的睡眠聖經》（作者：西野精治 / 悅知文化）"
+                    question: " Why might chronic sleep deprivation make people more prone to weight gain?",
+                    options: ["Sleep deprivation causes the body to stop burning calories.", " Sleep deprivation increases appetite."],
+                    explanation: " Sleep deprivation may affect appetite regulation and increase cravings for sweets and high-calorie foods.",
+                    book: "《越睡越瘦的睡眠聖經》（作者：友野尚）"
                 },
-                bookUrl: "https://example.edu.tw/catalog?q=史丹佛大學席捲全球的睡眠聖經", // 請替換為真實館藏網址
+                bookUrl: " https://toread.kmu.edu.tw/toread/opac/bibliographic_view/328959", 
                 correctIndex: 1
             },
             {
                 zh: {
-                    question: "下午喝咖啡容易導致晚上睡不著，因為「咖啡因」在人體內的平均半衰期大約是多久？",
-                    options: ["約 5 至 7 小時", "約 30 至 45 分鐘"],
-                    explanation: "咖啡因的半衰期約 5～7 小時！也就是下午 3 點喝的咖啡，到了晚上 9 點體內仍有一半的咖啡因在阻斷腺苷（睡意物質）。",
-                    book: "《最高睡眠法：學會如何睡覺，讓你白天精神百倍》（作者：西野精治 / 聯經出版）"
+                    question: "最有可能作夢的時期？",
+                    options: ["非快速動眼期（NREM）", "快速動眼期（REM）"],
+                    explanation: "在快速動眼期把人們喚醒，約有80%機率，實驗者會說他們在作夢。",
+                    book: "《好好睡一覺》（作者：拉斐爾．佩拉約）"
                 },
                 en: {
-                    question: "Drinking coffee in the afternoon can keep you awake because caffeine has an average half-life of about:",
-                    options: ["5 to 7 hours", "30 to 45 minutes"],
-                    explanation: "With a half-life of 5–7 hours, half of the caffeine from a 3 PM cup of coffee is still in your system at 9 PM, blocking adenosine receptors.",
-                    book: "《最高睡眠法：學會如何睡覺，讓你白天精神百倍》（作者：西野精治 / 聯經出版）"
+                    question: " When are we most likely to dream?",
+                    options: ["non-rapid eye movement（NREM）", " Rapid Eye Movement（REM）"],
+                    explanation: " When people are awakened during REM, there is about an 80% chance that they will report having been dreaming.",
+                    book: "《好好睡一覺》（作者：拉斐爾．佩拉約）"
                 },
-                bookUrl: "https://example.edu.tw/catalog?q=最高睡眠法", // 請替換為真實館藏網址
+                bookUrl: " https://toread.kmu.edu.tw/toread/opac/bibliographic_view/361301 ",
+                correctIndex: 1
+            },
+            {
+                zh: {
+                    question: "白天小睡10分鐘，會帶來什麼幫助？",
+                    options: ["提升精神與專注力", "讓晚上完全不需要睡覺"],
+                    explanation: "短暫休息有助於恢復精神，讓人更容易集中注意力。",
+                    book: "《每天瞇10分鐘提高免疫力及專注力》（作者：蒂埃里．德格瑞斯朗、瑪佳莉．薩隆松內．弗羅蒙）"
+                },
+                en: {
+                    question: " What are the benefits of taking a 10-minute nap during the day?",
+                    options: ["Boosts energy and concentration", " Makes it possible to go without sleep at night"],
+                    explanation: "A short rest helps restore energy and makes it easier to concentrate.",
+                    book: "《每天瞇10分鐘提高免疫力及專注力》（作者：蒂埃里．德格瑞斯朗、瑪佳莉．薩隆松內．弗羅蒙）"
+                },
+                bookUrl: " https://toread.kmu.edu.tw/toread/opac/bibliographic_view/309113 ", 
                 correctIndex: 0
             },
             {
                 zh: {
-                    question: "躺在床上翻來覆去超過 20 分鐘仍睡不著時，睡眠專家建議應該怎麼做？",
-                    options: ["離開床鋪到昏暗處做些放鬆的事，有睡意再回床上", "繼續死命閉著眼睛強迫自己數羊直到天亮"],
-                    explanation: "避免讓大腦把「床鋪」與「焦慮清醒」連結在一起。起床走動、伸展或看點輕鬆紙本書，等眼皮重了再回床上。",
-                    book: "《失眠自救手冊：哥倫比亞大學睡眠醫學中心的 6 週好眠計畫》（作者：雪兒・史皮爾曼 / 采實文化）"
+                    question: "影響優質睡眠的重要關鍵之一是什麼？",
+                    options: ["促進血液循環", "睡前大量喝水"],
+                    explanation: "想要取得優質睡眠，前提要暖和身體，讓微血管流過充足的血液。",
+                    book: "《今晚就秒睡》（作者：大谷憲、片平健一郎）"
                 },
                 en: {
-                    question: "If you toss and turn in bed for over 20 minutes without falling asleep, what do experts recommend?",
-                    options: ["Get out of bed and do something relaxing in dim light until sleepy", "Stay in bed and force yourself to count sheep until morning"],
-                    explanation: "This prevents your brain from associating the bed with frustration and wakefulness. Return to bed only when you feel drowsy.",
-                    book: "《失眠自救手冊：哥倫比亞大學睡眠醫學中心的 6 週好眠計畫》（作者：雪兒・史皮爾曼 / 采實文化）"
+                    question: " What is one of the key factors that influence quality sleep?",
+                    options: ["Promoting blood circulation", " Drinking plenty of water before bed"],
+                    explanation: " To get a good night’s sleep, you need to warm up your body so that sufficient blood flows through your capillaries.",
+                    book: "《今晚就秒睡》（作者：大谷憲、片平健一郎）"
                 },
-                bookUrl: "https://example.edu.tw/catalog?q=失眠自救手冊", // 請替換為真實館藏網址
-                correctIndex: 0
-            },
-            {
-                zh: {
-                    question: "想要調整混亂的生理時鐘、讓晚上準時產生睡意，早上起床後最有效的方法是什麼？",
-                    options: ["起床後 30 分鐘內接觸自然陽光（戶外光線）", "拉緊厚重窗簾在全黑房間裡賴床到中午"],
-                    explanation: "晨間陽光照射視網膜能重置大腦視交叉上核的生理時鐘，並啟動約 14～16 小時後分泌褪黑激素的倒數計時！",
-                    book: "《生理時鐘的奧秘：掌控健康與好眠的晝夜節律》（作者：羅素・佛斯特 / 臉譜出版）"
-                },
-                en: {
-                    question: "What is the most effective morning habit to reset your circadian rhythm and feel sleepy on time at night?",
-                    options: ["Get natural sunlight within 30 minutes of waking up", "Keep blackout curtains closed and stay in bed until noon"],
-                    explanation: "Morning sunlight resets your brain's master clock and starts a 14–16 hour countdown for melatonin release later that evening.",
-                    book: "《生理時鐘的奧秘：掌控健康與好眠的晝夜節律》（作者：羅素・佛斯特 / 臉譜出版）"
-                },
-                bookUrl: "https://example.edu.tw/catalog?q=生理時鐘的奧秘", // 請替換為真實館藏網址
+                bookUrl: " https://toread.kmu.edu.tw/toread/opac/bibliographic_view/329087 ", 
                 correctIndex: 0
             }
         ];
+
 
         // ==========================================
         // 3. 11種階段狀態（5題制會依序呈現 0、20、40、60、80、100 分狀態）
